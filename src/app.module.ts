@@ -1,16 +1,19 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PostgreSqlDriver } from '@mikro-orm/postgresql';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { AuthModule } from './modules/auth/auth.module';
+import { LoggerMiddleware } from './common/middleware/logger.middleware';
+import { MailerModule } from './modules/email/email.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
     MikroOrmModule.forRootAsync({
+      driver: PostgreSqlDriver,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         driver: PostgreSqlDriver,
@@ -24,11 +27,18 @@ import { AuthModule } from './modules/auth/auth.module';
         discovery: {
           warnWhenNoEntities: false, // Prevents startup crash while you have 0 entities
         },
+        entities: ['./dist/modules/**/entities/*.entity.js'],
+        entitiesTs: ['./src/modules/**/entities/*.entity.ts'],
       }),
     }),
-    AuthModule
+    AuthModule,
+    MailerModule
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule{
+  configure(consumer: MiddlewareConsumer) {
+      consumer.apply(LoggerMiddleware).forRoutes('*')
+  }
+}

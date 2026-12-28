@@ -1,4 +1,10 @@
-import { LoginDto, RegisterDto } from './dto/auth.dto';
+import {
+  ChangePasswordDto,
+  ForgotPasswordDto,
+  LoginDto,
+  RegisterDto,
+  ResetPasswordDto,
+} from './dto/auth.dto';
 import { Inject, Injectable } from '@nestjs/common';
 import { IAuthRepository } from './interface/auth.repository.interface';
 import { AUTH_REPOSITORY } from '../../utils/contants';
@@ -24,5 +30,32 @@ export class AuthService implements IAuthService {
   }> {
     const loggedUser = await this.authRepo.logic(dto);
     return loggedUser;
+  }
+
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+  ): Promise<{ message: string }> {
+    const msg = await this.authRepo.changePassword(userId, dto);
+    return msg;
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
+    const msg = await this.authRepo.forgotPassword(dto);
+    return {
+      message: msg,
+    };
+  }
+
+  async resetPassword(dto:ResetPasswordDto):Promise<{message:string}>{
+    const msg = await this.authRepo.resetPassword(dto);
+    if(msg){
+      return {
+        message:"Password has been successfully changed"
+      }
+    }
+    return {
+      message:"Problem in updation"
+    }
   }
 }

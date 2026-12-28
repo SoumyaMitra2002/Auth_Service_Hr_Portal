@@ -1,6 +1,6 @@
 import { Entity, ManyToOne, Property } from '@mikro-orm/decorators/legacy';
-import { BaseAuditEntity } from '../../common/entities/base-audit.entity';
-import { Role } from '../roles/role.entity';
+import { BaseAuditEntity } from '../../../common/entities/base-audit.entity';
+import { Role } from '../../roles/entities/role.entity';
 
 @Entity({ tableName: 'users' }) // Avoid 'user' because it's a reserved keyword in Postgres
 export class User extends BaseAuditEntity {

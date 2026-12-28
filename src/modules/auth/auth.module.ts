@@ -3,21 +3,28 @@ import { AuthController } from './auth.controller';
 import { AUTH_REPOSITORY, AUTH_SERVICE } from '../../utils/contants';
 import { AuthService } from './auth.service';
 import { AuthRepository } from './auth.repository';
-import { MikroOrmModule } from '@mikro-orm/nestjs';
-import { User } from '../users/user.entity';
-import { Role } from '../roles/role.entity';
 import { JwtModule } from '@nestjs/jwt';
+import { JwtStrategy } from './jwt.strategy';
+import { PassportModule } from '@nestjs/passport';
+import { ConfigService } from '@nestjs/config';
+import { MailerModule } from '../email/email.module';
 
 @Module({
   imports: [
-    MikroOrmModule.forFeature([User, Role]),
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'your-secret-key',
-      signOptions: { expiresIn: '1h' },
+    // MikroOrmModule.forFeature([User, Role]),
+    PassportModule.register({ defaultStrategy: 'Jwt' }),
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '1h' },
+      }),
     }),
+    MailerModule
   ],
   controllers: [AuthController],
   providers: [
+    JwtStrategy,
     {
       provide: AUTH_SERVICE,
       useClass: AuthService,
