@@ -1,5 +1,5 @@
 import { Entity, Property } from '@mikro-orm/decorators/legacy';
-import { BaseAuditEntity } from '../../common/entities/base-audit.entity';
+import { BaseAuditEntity } from '../../../common/entities/base-audit.entity';
 
 @Entity({ tableName: 'role' })
 export class Role extends BaseAuditEntity {
