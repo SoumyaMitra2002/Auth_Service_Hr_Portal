@@ -20,7 +20,7 @@ export class Permission extends BaseAuditEntity {
   code!: PermissionCode;
 
   @Property({ nullable: true, type: String })
-  description: string;
+  description?: string;
 
   @OneToMany(() => RolePermission, (rp) => rp.permission)
   role_permissions = new Collection<RolePermission>(this);
