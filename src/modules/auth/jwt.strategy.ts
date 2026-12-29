@@ -22,11 +22,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     email: string;
     role: string;
   }): Promise<User> {
-    const user = await this.em.findOne(User, {
-      id: payload.sub,
-      is_active: true,
-      is_deleted: false,
-    });
+    const user = await this.em.findOne(
+      User,
+      {
+        id: payload.sub,
+        is_active: true,
+        is_deleted: false,
+      },
+      {
+        populate: ['role', 'role.role_permission.permission'],
+      },
+    );
     if (!user) throw new UnauthorizedException('Unauthorized User');
 
     return user;

@@ -15,7 +15,7 @@ export abstract class BaseAuditEntity {
   created_at: Date = new Date();
 
   @Property({ type: 'timestamp', onUpdate: () => new Date() })
-  updated_at: Date = new Date();
+  updated_at?: Date = new Date();
 
   @Property({ type: 'uuid' })
   created_by!: string;
