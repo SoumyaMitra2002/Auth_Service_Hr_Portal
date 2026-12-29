@@ -7,6 +7,8 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { AuthModule } from './modules/auth/auth.module';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { MailerModule } from './modules/email/email.module';
+import { Migrator } from '@mikro-orm/migrations';
+import { SeedModule } from './utils/seed_admin/seed_admin.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -29,16 +31,26 @@ import { MailerModule } from './modules/email/email.module';
         },
         entities: ['./dist/modules/**/entities/*.entity.js'],
         entitiesTs: ['./src/modules/**/entities/*.entity.ts'],
+        extensions: [Migrator],
+        migrations: {
+          tableName: 'mikro_orm_migrations',
+          path: './dist/migrations',
+          pathTs: './src/migrations',
+          glob: '!(*.d).{js,ts}',
+          transactional: true,
+          allOrNothing: true,
+        },
       }),
     }),
     AuthModule,
-    MailerModule
+    MailerModule,
+    SeedModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule implements NestModule{
+export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-      consumer.apply(LoggerMiddleware).forRoutes('*')
+    consumer.apply(LoggerMiddleware).forRoutes('*');
   }
 }
