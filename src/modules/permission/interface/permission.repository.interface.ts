@@ -1,4 +1,4 @@
-import { CreatePermissionDto } from "../dto/permission.repository.dto";
+import { CreatePermissionDto } from "../dto/permission.dto";
 import { Permission } from "../entities/permission.entity";
 
 export interface IPermissionRepository{
