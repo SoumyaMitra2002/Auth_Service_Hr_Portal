@@ -1,5 +1,5 @@
 import { EntityManager } from '@mikro-orm/postgresql';
-import { CreatePermissionDto } from './dto/permission.repository.dto';
+import { CreatePermissionDto } from './dto/permission.dto';
 import { Permission } from './entities/permission.entity';
 import { IPermissionRepository } from './interface/permission.repository.interface';
 import { ConflictException, Injectable } from '@nestjs/common';
